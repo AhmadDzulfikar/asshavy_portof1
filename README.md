@@ -52,5 +52,6 @@ An entry without an image shows a maple leaf placeholder. Before you add a certi
 ## Other settings
 
 - `OPEN_ABOUT_ON_LOAD` in `src/components/desktop/WindowManager.tsx`: open the About window after the loader.
+- `src/lib/ambientSound.ts`: volume of the wind and the chime, fades, and the time between chimes. The files are in `public/audio/`.
 - `src/app/globals.css`: colors, fonts and sizes.
 - `public/background/`: `scene.mp4`, its first frame `poster.jpg`, and `poster-blur.webp` for the loader.

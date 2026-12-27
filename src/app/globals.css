@@ -1,0 +1,300 @@
+@import "tailwindcss";
+
+@theme {
+  --color-ink: #140c0a;
+  --color-surface: #1f1411;
+  --color-surface-raised: #2a1b16;
+  --color-line: rgba(255, 214, 170, 0.12);
+  --color-cream: #f7ebdc;
+  --color-sand: #cbb49c;
+  --color-gold: #f2b45a;
+  --color-maple: #e2553a;
+
+  --font-sans: var(--font-zen), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-shippori), ui-serif, Georgia, serif;
+
+  /* Smallest text size on the site. */
+  --text-note: 0.8125rem;
+  --text-note--line-height: 1.5;
+
+  --radius-window: 14px;
+  --radius-card: 10px;
+
+  /* Heights shared by the top bar, the dock and the window geometry. */
+  --top-bar: 40px;
+  --mobile-dock: 64px;
+}
+
+@layer base {
+  html {
+    height: 100%;
+    background: var(--color-ink);
+    color-scheme: dark;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  body {
+    height: 100%;
+    overflow: hidden;
+    background: var(--color-ink);
+    color: var(--color-cream);
+    font-family: var(--font-sans);
+    font-size: 1rem;
+    line-height: 1.65;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  button:not(:disabled),
+  [role="menuitem"] {
+    cursor: pointer;
+  }
+
+  ::selection {
+    background: rgb(226 85 58 / 0.55);
+    color: var(--color-cream);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-gold);
+    outline-offset: 2px;
+  }
+
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: rgb(203 180 156 / 0.32) transparent;
+  }
+}
+
+/* Scene -------------------------------------------------------------- */
+
+.scene-media {
+  object-fit: cover;
+  object-position: center;
+}
+
+@media (orientation: portrait) and (max-width: 767px) {
+  .scene-media {
+    object-position: 25% center;
+  }
+}
+
+/* Top bar and dock slide in after the loader. */
+.shell-top,
+.shell-dock {
+  transition: transform 520ms cubic-bezier(0.2, 0.8, 0.2, 1), opacity 320ms ease;
+}
+
+[data-phase="loading"] .shell-top {
+  transform: translateY(-110%);
+  opacity: 0;
+}
+
+[data-phase="loading"] .shell-dock {
+  transform: translateY(130%);
+  opacity: 0;
+}
+
+.dock-tile {
+  transform-origin: 50% 100%;
+  transition: transform 180ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+@media (hover: hover) and (min-width: 768px) {
+  .dock-item:hover .dock-tile {
+    transform: translateY(-7px) scale(1.14);
+  }
+
+  .dock-item:has(+ .dock-item:hover) .dock-tile,
+  .dock-item:hover + .dock-item .dock-tile {
+    transform: translateY(-2px) scale(1.05);
+  }
+}
+
+/* Windows ------------------------------------------------------------ */
+
+.window {
+  transition: border-color 160ms ease;
+}
+
+.window:focus-visible,
+.window-scroll:focus-visible {
+  outline: none;
+}
+
+.window:focus-visible,
+.window:has(> .window-scroll:focus-visible) {
+  border-color: rgb(242 180 90 / 0.6);
+}
+
+/* Loader -------------------------------------------------------------- */
+
+.loader-backdrop {
+  background: #2a1009 url("/background/poster-blur.webp") center / cover no-repeat;
+}
+
+.loader[data-state="leaving"] .loader-backdrop {
+  animation: loader-clear 760ms ease-in-out 90ms both;
+}
+
+.loader-icon {
+  filter: brightness(0.34) saturate(0.55);
+  opacity: 0.8;
+  transition: filter 320ms ease, opacity 320ms ease, transform 320ms cubic-bezier(0.3, 1.6, 0.5, 1);
+}
+
+.loader-icon[data-lit="true"] {
+  filter: none;
+  opacity: 1;
+  transform: translateY(-4px);
+}
+
+.pixel-spin {
+  transform-origin: 48% 58%;
+  animation: pixel-spin 9s linear infinite;
+}
+
+.pixel-sway {
+  transform-origin: 50% 78%;
+  animation: pixel-sway 2.6s ease-in-out infinite alternate;
+}
+
+.pixel-flicker {
+  animation: pixel-flicker 1.5s steps(1, end) infinite;
+}
+
+.pixel-window {
+  opacity: 0;
+}
+
+.loader-icon[data-lit="true"] .pixel-window {
+  animation: pixel-window 1ms linear forwards;
+  animation-delay: calc(var(--w) * 130ms);
+}
+
+.loader[data-state="leaving"] .loader-carried {
+  animation: loader-carried 620ms cubic-bezier(0.55, 0, 0.85, 0.5) both;
+  /* The icon furthest downwind goes first, so they never bunch up. */
+  animation-delay: calc((3 - var(--i)) * 45ms);
+}
+
+.loader[data-state="leaving"] .loader-label {
+  opacity: 0;
+  transition: opacity 180ms ease;
+}
+
+.gust-leaf {
+  position: absolute;
+  left: 0;
+  top: var(--y);
+  width: var(--size);
+  height: var(--size);
+  animation: gust var(--duration) cubic-bezier(0.35, 0.1, 0.6, 0.95) var(--delay) both;
+}
+
+@keyframes loader-clear {
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes pixel-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes pixel-sway {
+  from {
+    transform: rotate(-3.5deg);
+  }
+  to {
+    transform: rotate(3.5deg);
+  }
+}
+
+@keyframes pixel-flicker {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  18% {
+    opacity: 0.72;
+  }
+  26% {
+    opacity: 1;
+  }
+  54% {
+    opacity: 0.84;
+  }
+  62% {
+    opacity: 0.58;
+  }
+  70% {
+    opacity: 0.95;
+  }
+}
+
+@keyframes pixel-window {
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes loader-carried {
+  30% {
+    transform: translate(3vw, -10px) rotate(12deg);
+    opacity: 1;
+  }
+  to {
+    transform: translate(82vw, calc(-24vh + var(--i) * 13vh)) rotate(calc(170deg + var(--i) * 40deg));
+    opacity: 0;
+  }
+}
+
+@keyframes gust {
+  from {
+    transform: translate3d(-14vw, 0, 0) rotate(0deg);
+  }
+  to {
+    transform: translate3d(114vw, var(--drift), 0) rotate(var(--turn));
+  }
+}
+
+/* Reduced motion ------------------------------------------------------ */
+
+@media (prefers-reduced-motion: reduce) {
+  .scene-video {
+    display: none;
+  }
+
+  .shell-top,
+  .shell-dock {
+    transform: none !important;
+    transition: opacity 240ms ease;
+  }
+
+  .dock-tile {
+    transform: none !important;
+    transition: none;
+  }
+
+  .pixel-spin,
+  .pixel-sway,
+  .pixel-flicker {
+    animation: none;
+  }
+
+  .loader-icon[data-lit="true"] {
+    transform: none;
+  }
+
+  .loader[data-state="leaving"] {
+    opacity: 0;
+    transition: opacity 280ms ease;
+  }
+
+  .loader[data-state="leaving"] .loader-backdrop,
+  .loader[data-state="leaving"] .loader-carried {
+    animation: none;
+  }
+}
